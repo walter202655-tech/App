@@ -8769,7 +8769,7 @@ Warm regards,
     }
 
     renderPremiumAvatars() {
-      const extras = ['🐙','🦈','🦩','🦚','🦖','🐙','🪼','🦕'];
+      const extras = ['🐙','🦈','🦩','🦚','🦖','🪼','🦕','🦥'];
       const workspace = document.getElementById('premium-feature-workspace');
       workspace.innerHTML = '<div class="premium-workspace-heading"><div><span class="premium-product-index">AVATAR COLLECTION</span><h3>Avatares exclusivos</h3><p>Selecciona uno para actualizar tu perfil al instante.</p></div><button class="btn btn-secondary btn-sm" onclick="document.getElementById(\'premium-feature-workspace\').classList.add(\'hidden\')">Cerrar</button></div><div class="premium-avatar-grid">' + extras.map(emoji => '<button type="button" class="premium-avatar-choice ' + (this.state.avatar === emoji ? 'active' : '') + '" aria-label="Elegir avatar ' + emoji + '" onclick="app.setAvatar(\'' + emoji + '\')">' + emoji + '</button>').join('') + '</div>';
     }
