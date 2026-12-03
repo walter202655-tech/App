@@ -16,8 +16,8 @@
   <link rel="stylesheet" href="ux-refresh.css">
   <link rel="stylesheet" href="motion-effects.css">
   <link rel="stylesheet" href="visual-refresh.css">
-  <link rel="stylesheet" href="interaction-motion-v2.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  <link rel="stylesheet" href="interaction-motion-v2.css">\n  <link rel="stylesheet" href="brand-identity.css">
+  <link rel="icon" type="image/svg+xml" href="assets/aura100-favicon.svg">
 </head>
 <body class="cyber-theme">
   <!-- Focus Mode HUD Overlay (Aura100 v4.0) -->
@@ -50,15 +50,13 @@
         <button id="btn-toggle-sidebar" class="btn-icon mobile-only" aria-label="Abrir menú" aria-controls="app-sidebar" aria-expanded="false">
           <svg viewBox="0 0 24 24" class="svg-icon"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
         </button>
-        <div class="brand-logo" onclick="app.navigate('dashboard')">
-          <div class="logo-gem cyber-glow-pulse">
-            <svg viewBox="0 0 24 24" class="svg-logo-icon"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-          </div>
-          <div class="brand-text-col">
+        <a class="brand-logo brand-logo-modern" href="#" onclick="app.navigate('dashboard'); return false;" aria-label="Aura100 - volver al panel principal">
+          <img class="brand-mark" src="assets/aura100-mark.svg" alt="" width="42" height="42">
+          <span class="brand-text-col">
             <span class="logo-text">Aura<span class="highlight">100</span></span>
-            <span class="logo-subtext">ENGLISH ACADEMY • A1-C2</span>
-          </div>
-        </div>
+            <span class="logo-subtext">ENGLISH ACADEMY</span>
+          </span>
+        </a>
       </div>
 
       <!-- Quick User Stats in Header -->
