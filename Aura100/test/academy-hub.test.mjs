@@ -50,3 +50,19 @@ test("calendar task rewards can only be claimed once, even after unchecking", ()
   assert.match(hub, /if \(shouldReward\) this\.state\.calendarRewards\[id\] = true/);
   assert.match(hub, /if \(shouldReward\) this\.app\.addXp\(3\)/);
 });
+
+test("daily games include three new activities and CEFR level selection", () => {
+  for (const feature of [
+    "DAILY_LEVELS", "SCRAMBLE_BANK", "GRAMMAR_BANK", "SENTENCE_BANK",
+    "setDailyGameLevel", "renderScrambleGame", "renderGrammarSprint",
+    "renderSentenceBuilder", "submitScramble", "answerGrammarSprint",
+    "checkSentence"
+  ]) {
+    assert.ok(hub.includes(feature), "Missing daily game feature: " + feature);
+  }
+  for (const level of ["A1", "A2", "B1", "B2", "C1"]) {
+    assert.match(hub, new RegExp(level));
+  }
+  assert.match(styles, /academy-games-grid-expanded/);
+  assert.match(styles, /academy-level-picker/);
+});
