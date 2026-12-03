@@ -1,0 +1,150 @@
+/* Aura100 responsive layout safeguards */
+.app-header,
+.header-left,
+.header-stats,
+.main-content,
+.content-view {
+  min-width: 0;
+}
+.app-header {
+  gap: clamp(.45rem, 1.2vw, 1rem);
+}
+.header-left {
+  flex: 0 1 auto;
+}
+.brand-logo-modern {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.brand-logo-modern .brand-text-col {
+  min-width: 0;
+}
+.brand-logo-modern .logo-text {
+  white-space: nowrap;
+}
+.header-stats {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+.content-view,
+.content-view > *,
+.content-view .card,
+.content-view .view-header > * {
+  min-width: 0;
+}
+.content-view img,
+.content-view video,
+.content-view iframe,
+.content-view canvas {
+  max-width: 100%;
+}
+.content-view pre,
+.content-view code {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.content-view table {
+  max-width: 100%;
+}
+.content-view .view-header {
+  flex-wrap: wrap;
+}
+.modal-backdrop {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+}
+.modal-box {
+  width: min(100%, 680px);
+  max-height: min(88dvh, 900px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 900px) {
+  .header-stats {
+    gap: .3rem;
+  }
+  .header-stats .stat-badge {
+    padding-inline: .5rem;
+  }
+  .main-content {
+    width: 100%;
+    max-width: none;
+  }
+}
+@media (max-width: 760px) {
+  .app-header {
+    min-height: 62px;
+    padding-inline: .7rem !important;
+  }
+  .header-left {
+    flex: 1 1 auto;
+    gap: .45rem;
+  }
+  .brand-logo-modern {
+    gap: .48rem;
+  }
+  .brand-logo-modern .brand-mark {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+  .header-stats {
+    flex: 0 0 auto;
+    gap: .25rem;
+  }
+  .header-stats .streak-badge,
+  .header-stats .coins-badge,
+  .header-stats .hearts-badge,
+  .header-stats .xp-badge {
+    display: none !important;
+  }
+  .header-stats .stat-badge {
+    min-width: 36px;
+    min-height: 36px;
+    justify-content: center;
+    padding: .3rem .42rem !important;
+  }
+  .header-stats .stat-lbl {
+    display: none;
+  }
+  .content-view .view-header {
+    align-items: flex-start;
+  }
+  .modal-backdrop {
+    align-items: flex-start;
+  }
+  .modal-box {
+    margin-block: auto;
+    max-height: 88dvh;
+  }
+}
+@media (max-width: 420px) {
+  .app-header {
+    gap: .3rem;
+    padding-inline: .5rem !important;
+  }
+  .brand-logo-modern .brand-mark {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+  .brand-logo-modern .logo-text {
+    font-size: 1.08rem;
+  }
+  .header-stats .stat-badge {
+    min-width: 32px;
+    min-height: 34px;
+    padding-inline: .32rem !important;
+  }
+  #btn-toggle-sidebar {
+    width: 34px;
+    min-width: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo-modern .brand-mark {
+    transition: none;
+  }
+}
