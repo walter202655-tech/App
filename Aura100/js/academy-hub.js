@@ -60,6 +60,30 @@
     { word: "valuable", meaning: "valioso" }
   ];
 
+
+  const DAILY_LEVELS = ["A1", "A2", "B1", "B2", "C1"];
+  const SCRAMBLE_BANK = {
+    A1: [{ word: "apple", clue: "A fruit" }, { word: "house", clue: "A place to live" }, { word: "water", clue: "You drink it" }, { word: "happy", clue: "Feeling good" }],
+    A2: [{ word: "travel", clue: "Go to another place" }, { word: "bridge", clue: "A structure over a river" }, { word: "weather", clue: "Sun, rain and wind" }, { word: "healthy", clue: "In good condition" }],
+    B1: [{ word: "improve", clue: "Make something better" }, { word: "achieve", clue: "Succeed in doing something" }, { word: "purpose", clue: "The reason for doing something" }, { word: "reliable", clue: "Able to be trusted" }],
+    B2: [{ word: "accurate", clue: "Correct and exact" }, { word: "outcome", clue: "The result of an action" }, { word: "approach", clue: "A way of dealing with something" }, { word: "enhance", clue: "Increase quality or value" }],
+    C1: [{ word: "ambiguous", clue: "Open to more than one interpretation" }, { word: "compelling", clue: "Very convincing or persuasive" }, { word: "subtlety", clue: "A small but important detail" }, { word: "undermine", clue: "Gradually weaken something" }]
+  };
+  const GRAMMAR_BANK = {
+    A1: [{ q: "She ___ a student.", o: ["am", "is", "are"], a: "is", e: "Use 'is' with he, she and it." }, { q: "They ___ football every weekend.", o: ["plays", "playing", "play"], a: "play", e: "Use the base verb with they." }, { q: "I ___ got a pencil.", o: ["has", "have", "having"], a: "have", e: "Use 'have' with I." }],
+    A2: [{ q: "We have lived here ___ 2020.", o: ["for", "since", "during"], a: "since", e: "Use 'since' with a starting point." }, { q: "There isn't ___ milk left.", o: ["many", "much", "a few"], a: "much", e: "Milk is uncountable." }, { q: "If it rains, we ___ at home.", o: ["stay", "will stay", "stayed"], a: "will stay", e: "First conditional: if + present, will + infinitive." }],
+    B1: [{ q: "I look forward to ___ from you.", o: ["hear", "hearing", "heard"], a: "hearing", e: "'Look forward to' is followed by a noun or -ing form." }, { q: "The book ___ last year.", o: ["published", "was published", "is publishing"], a: "was published", e: "Use the past simple passive." }, { q: "You ___ have told me earlier.", o: ["should", "would", "mustn't"], a: "should", e: "'Should have' expresses past criticism or regret." }],
+    B2: [{ q: "Had I known, I ___ differently.", o: ["would act", "would have acted", "acted"], a: "would have acted", e: "Inverted third conditional: Had + subject + participle." }, { q: "The proposal, ___ was rejected, had several flaws.", o: ["that", "which", "what"], a: "which", e: "Use 'which' in a non-defining relative clause." }, { q: "Little ___ how difficult it would be.", o: ["I knew", "did I know", "I had known"], a: "did I know", e: "Negative adverbials at the beginning trigger inversion." }],
+    C1: [{ q: "Not until later ___ the implications.", o: ["I understood", "did I understand", "I had understood"], a: "did I understand", e: "'Not until' at the beginning requires subject-auxiliary inversion." }, { q: "The committee insisted that he ___ present.", o: ["is", "was", "be"], a: "be", e: "The mandative subjunctive uses the base form." }, { q: "Were it not for her help, we ___ the deadline.", o: ["would miss", "would have missed", "will miss"], a: "would miss", e: "'Were it not for' introduces a hypothetical present condition." }]
+  };
+  const SENTENCE_BANK = {
+    A1: [{ words: ["usually", "I", "at", "seven", "get", "up"], answer: "I usually get up at seven." }, { words: ["is", "my", "teacher", "kind"], answer: "My teacher is kind." }],
+    A2: [{ words: ["ever", "Have", "been", "you", "abroad"], answer: "Have you ever been abroad?" }, { words: ["because", "stayed", "we", "it", "raining", "was"], answer: "We stayed because it was raining." }],
+    B1: [{ words: ["used", "to", "play", "I", "tennis", "school", "at"], answer: "I used to play tennis at school." }, { words: ["despite", "tired", "being", "she", "continued", "working"], answer: "Despite being tired, she continued working." }],
+    B2: [{ words: ["had", "hardly", "when", "started", "we", "the", "meeting", "arrived", "he"], answer: "Hardly had we started the meeting when he arrived." }, { words: ["unless", "you", "revise", "will", "not", "you", "improve"], answer: "Unless you revise, you will not improve." }],
+    C1: [{ words: ["what", "struck", "me", "was", "how", "eloquently", "she", "presented", "the", "argument"], answer: "What struck me was how eloquently she presented the argument." }, { words: ["little", "did", "they", "realise", "how", "significant", "the", "discovery", "was"], answer: "Little did they realise how significant the discovery was." }]
+  };
+
   const CAMBRIDGE_GUIDES = {
     reading: {
       title: "Reading and Use of English",
@@ -323,11 +347,27 @@
 
     ensureDailyGames() {
       const today = this.today();
-      if (!this.state.gameResults[today]) this.state.gameResults[today] = {
-        wordle: { guesses: [], done: false, won: false },
-        connect: { matches: [], done: false }
-      };
-      return this.state.gameResults[today];
+      if (!this.state.gameResults[today]) this.state.gameResults[today] = {};
+      const games = this.state.gameResults[today];
+      if (!games.wordle) games.wordle = { guesses: [], done: false, won: false };
+      if (!games.connect) games.connect = { matches: [], done: false };
+      if (!games.scramble) games.scramble = { done: false, answer: "" };
+      if (!games.grammar) games.grammar = { index: 0, correct: 0, done: false, answers: [] };
+      if (!games.sentence) games.sentence = { done: false, attempts: 0 };
+      if (!DAILY_LEVELS.includes(this.state.dailyGameLevel)) this.state.dailyGameLevel = "B1";
+      return games;
+    }
+
+    setDailyGameLevel(level) {
+      if (!DAILY_LEVELS.includes(level)) return;
+      this.state.dailyGameLevel = level;
+      this.saveState();
+      this.renderDailyGames();
+    }
+
+    dailyChallengeIndex(length, offset) {
+      const seed = this.today().replace(/-/g, "").split("").reduce((sum, digit) => sum + Number(digit), 0);
+      return (seed + (offset || 0)) % length;
     }
 
     dailyWord() {
@@ -339,9 +379,126 @@
       const box = document.getElementById("daily-games-content");
       if (!box) return;
       this.ensureDailyGames();
-      box.innerHTML = '<div class="academy-game-intro"><span class="academy-eyebrow">RETO DIARIO · ' + escapeHTML(this.today()) + '</span><h3>Practica un poco de inglés cada día</h3><p>El objetivo y las palabras cambian con la fecha. Tu resultado queda guardado en este dispositivo.</p></div><div class="academy-games-grid"><section class="academy-game-card"><div class="academy-game-heading"><div><span class="academy-eyebrow">JUEGO 01</span><h3>Wordle English</h3><p>Adivina una palabra inglesa de cinco letras en seis intentos.</p></div><span class="academy-game-icon">5×6</span></div><div id="academy-wordle-board"></div></section><section class="academy-game-card"><div class="academy-game-heading"><div><span class="academy-eyebrow">JUEGO 02</span><h3>Conecta palabras</h3><p>Relaciona cada palabra con su significado en español.</p></div><span class="academy-game-icon">↔</span></div><div id="academy-connect-board"></div></section></div>';
+      const level = this.state.dailyGameLevel || "B1";
+      box.innerHTML = '<div class="academy-game-intro"><span class="academy-eyebrow">RETOS DIARIOS · ' + escapeHTML(this.today()) + '</span><h3>Entrena tus habilidades en inglés</h3><p>Cinco juegos con retos nuevos cada día. Elige un nivel MCER: el contenido y la dificultad se adaptan a tu selección. Tus resultados se guardan en este dispositivo.</p><div class="academy-level-picker"><label for="academy-daily-level">Nivel de práctica</label><select id="academy-daily-level" class="text-input" onchange="app.academyHub.setDailyGameLevel(this.value)">' + DAILY_LEVELS.map(function (item) { return '<option value="' + item + '" ' + (item === level ? "selected" : "") + '>' + item + (item === "A1" ? " · Principiante" : item === "A2" ? " · Elemental" : item === "B1" ? " · Intermedio" : item === "B2" ? " · Intermedio alto" : " · Avanzado") + '</option>'; }).join("") + '</select></div></div><div class="academy-games-grid academy-games-grid-expanded"><section class="academy-game-card"><div class="academy-game-heading"><div><span class="academy-eyebrow">JUEGO 01</span><h3>Wordle English</h3><p>Adivina una palabra inglesa de cinco letras en seis intentos.</p></div><span class="academy-game-icon">5×6</span></div><div id="academy-wordle-board"></div></section><section class="academy-game-card"><div class="academy-game-heading"><div><span class="academy-eyebrow">JUEGO 02</span><h3>Conecta palabras</h3><p>Relaciona cada palabra con su significado en español.</p></div><span class="academy-game-icon">↔</span></div><div id="academy-connect-board"></div></section><section class="academy-game-card"><div class="academy-game-heading"><div><span class="academy-eyebrow">JUEGO 03 · ' + level + '</span><h3>Palabra revuelta</h3><p>Ordena las letras y descubre la palabra a partir de su pista.</p></div><span class="academy-game-icon">ABC</span></div><div id="academy-scramble-board"></div></section><section class="academy-game-card"><div class="academy-game-heading"><div><span class="academy-eyebrow">JUEGO 04 · ' + level + '</span><h3>Grammar Sprint</h3><p>Resuelve tres preguntas de gramática, con explicación inmediata.</p></div><span class="academy-game-icon">Q3</span></div><div id="academy-grammar-game"></div></section><section class="academy-game-card"><div class="academy-game-heading"><div><span class="academy-eyebrow">JUEGO 05 · ' + level + '</span><h3>Sentence Builder</h3><p>Reconstruye una oración colocando las palabras en el orden correcto.</p></div><span class="academy-game-icon">Aa</span></div><div id="academy-sentence-game"></div></section></div>';
       this.renderWordle();
       this.renderConnectGame();
+      this.renderScrambleGame();
+      this.renderGrammarSprint();
+      this.renderSentenceBuilder();
+    }
+
+    renderScrambleGame() {
+      const box = document.getElementById("academy-scramble-board");
+      if (!box) return;
+      const level = this.state.dailyGameLevel || "B1";
+      const item = SCRAMBLE_BANK[level][this.dailyChallengeIndex(SCRAMBLE_BANK[level].length, 2)];
+      const data = this.ensureDailyGames().scramble;
+      const scrambled = item.word.split("").sort(function (a, b) { return a.localeCompare(b); }).reverse().join(" ");
+      box.innerHTML = data.done ? '<div class="academy-result"><h3>Reto completado</h3><p>La palabra era <strong>' + escapeHTML(item.word) + '</strong>.</p></div>' :
+        '<p class="academy-muted">Pista: ' + escapeHTML(item.clue) + '</p><div class="academy-scramble-word">' + escapeHTML(scrambled) + '</div><form class="academy-wordle-form" onsubmit="event.preventDefault();app.academyHub.submitScramble()"><input id="academy-scramble-input" class="text-input" autocomplete="off" aria-label="Tu respuesta" placeholder="Tu respuesta"><button class="btn btn-primary" type="submit">Comprobar</button></form>';
+    }
+
+    submitScramble() {
+      const input = document.getElementById("academy-scramble-input");
+      const answer = String(input && input.value || "").trim().toLowerCase();
+      const level = this.state.dailyGameLevel || "B1";
+      const item = SCRAMBLE_BANK[level][this.dailyChallengeIndex(SCRAMBLE_BANK[level].length, 2)];
+      const data = this.ensureDailyGames().scramble;
+      if (data.done) return;
+      if (answer !== item.word) { this.app.showToast("Todavía no es correcto. Revisa la pista y vuelve a intentarlo.", "info"); return; }
+      data.done = true;
+      data.answer = answer;
+      this.app.addXp(10);
+      this.saveState();
+      this.renderScrambleGame();
+    }
+
+    renderGrammarSprint() {
+      const box = document.getElementById("academy-grammar-game");
+      if (!box) return;
+      const level = this.state.dailyGameLevel || "B1";
+      const bank = GRAMMAR_BANK[level];
+      const data = this.ensureDailyGames().grammar;
+      if (data.done) {
+        box.innerHTML = '<div class="academy-result"><h3>Grammar Sprint terminado</h3><p>Resultado: ' + data.correct + ' de ' + bank.length + ' respuestas correctas.</p></div>';
+        return;
+      }
+      const item = bank[data.index % bank.length];
+      box.innerHTML = '<p class="academy-muted">Pregunta ' + (data.index + 1) + ' de ' + bank.length + '</p><h4 class="academy-grammar-question">' + escapeHTML(item.q) + '</h4><div class="academy-grammar-options">' + item.o.map(function (option) { return '<button class="academy-connect-option" onclick="app.academyHub.answerGrammarSprint(' + JSON.stringify(option).replace(/"/g, "&quot;") + ')">' + escapeHTML(option) + '</button>'; }).join("") + '</div><p class="academy-muted">Cada respuesta incluye una explicación breve.</p>';
+    }
+
+    answerGrammarSprint(answer) {
+      const level = this.state.dailyGameLevel || "B1";
+      const bank = GRAMMAR_BANK[level];
+      const data = this.ensureDailyGames().grammar;
+      if (data.done) return;
+      const item = bank[data.index % bank.length];
+      const correct = answer === item.a;
+      if (correct) data.correct += 1;
+      data.answers.push({ answer: answer, correct: correct });
+      this.app.showToast((correct ? "Correcto. " : "No es correcto. ") + item.e, correct ? "success" : "info");
+      data.index += 1;
+      if (data.index >= bank.length) {
+        data.done = true;
+        if (data.correct > 0) this.app.addXp(data.correct * 4);
+      }
+      this.saveState();
+      this.renderGrammarSprint();
+    }
+
+    renderSentenceBuilder() {
+      const box = document.getElementById("academy-sentence-game");
+      if (!box) return;
+      const level = this.state.dailyGameLevel || "B1";
+      const item = SENTENCE_BANK[level][this.dailyChallengeIndex(SENTENCE_BANK[level].length, 4)];
+      const data = this.ensureDailyGames().sentence;
+      if (data.done) {
+        box.innerHTML = '<div class="academy-result"><h3>Oración reconstruida</h3><p>' + escapeHTML(item.answer) + '</p></div>';
+        return;
+      }
+      const words = item.words.map(function (word, index) { return '<button type="button" class="academy-connect-option" onclick="app.academyHub.addSentenceWord(' + index + ')">' + escapeHTML(word) + '</button>'; }).join("");
+      box.innerHTML = '<p class="academy-muted">Selecciona las palabras en el orden correcto.</p><div class="academy-sentence-answer" id="academy-sentence-answer">Tu oración aparecerá aquí.</div><div class="academy-grammar-options">' + words + '</div><button class="btn btn-primary" type="button" onclick="app.academyHub.checkSentence()">Comprobar oración</button><button class="btn btn-secondary btn-sm" type="button" onclick="app.academyHub.resetSentence()">Reiniciar</button>';
+      this.sentenceSelection = this.sentenceSelection || [];
+      this.sentenceSelection = this.sentenceSelection.filter(function (index) { return index < item.words.length; });
+      const answer = document.getElementById("academy-sentence-answer");
+      if (answer) answer.textContent = this.sentenceSelection.length ? this.sentenceSelection.map(function (index) { return item.words[index]; }).join(" ") : "Tu oración aparecerá aquí.";
+      box.querySelectorAll(".academy-grammar-options button").forEach((button, index) => {
+        if (this.sentenceSelection.includes(index)) button.disabled = true;
+      });
+    }
+
+    addSentenceWord(index) {
+      const level = this.state.dailyGameLevel || "B1";
+      const item = SENTENCE_BANK[level][this.dailyChallengeIndex(SENTENCE_BANK[level].length, 4)];
+      this.sentenceSelection = this.sentenceSelection || [];
+      if (this.sentenceSelection.includes(index) || this.sentenceSelection.length >= item.words.length) return;
+      this.sentenceSelection.push(index);
+      this.renderSentenceBuilder();
+    }
+
+    resetSentence() {
+      this.sentenceSelection = [];
+      this.renderSentenceBuilder();
+    }
+
+    checkSentence() {
+      const level = this.state.dailyGameLevel || "B1";
+      const item = SENTENCE_BANK[level][this.dailyChallengeIndex(SENTENCE_BANK[level].length, 4)];
+      const data = this.ensureDailyGames().sentence;
+      if (data.done) return;
+      const answer = (this.sentenceSelection || []).map(function (index) { return item.words[index]; }).join(" ").replace(/[.!?]$/, "").toLowerCase();
+      const expected = item.answer.replace(/[.!?]$/, "").toLowerCase();
+      data.attempts += 1;
+      if (answer === expected) {
+        data.done = true;
+        this.app.addXp(12);
+        this.saveState();
+        this.renderSentenceBuilder();
+      } else {
+        this.app.showToast("El orden todavía no coincide. Puedes reorganizar las palabras e intentarlo de nuevo.", "info");
+        this.saveState();
+      }
     }
 
     evaluateWordleGuess(guess, answer) {
