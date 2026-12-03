@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Acceso público
+- Elimina la pantalla de autenticación HTTP Basic: la aplicación abre sin usuario ni contraseña.
+- Conserva la clave de IA exclusivamente en el servidor, la moderación de contenido y el límite de solicitudes por IP.
+
 ### Ajustes de visualización
 - Compacta la cabecera en móviles y evita que los indicadores desplacen el logotipo o desborden la pantalla.
 - Refuerza el comportamiento adaptable de encabezados, paneles, imágenes, contenido multimedia y ventanas modales.
