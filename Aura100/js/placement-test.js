@@ -384,7 +384,9 @@
           Object.entries(report.skillsBreakdown).forEach(([sk, dat]) => {
             if (this.app.adaptiveEngine.metrics.skills[sk]) {
               this.app.adaptiveEngine.metrics.skills[sk].estimatedCefr = dat.cefr;
-              this.app.adaptiveEngine.metrics.skills[sk].accuracy = dat.accuracy;
+              if (Number.isFinite(dat.accuracy)) {
+                this.app.adaptiveEngine.metrics.skills[sk].accuracy = dat.accuracy;
+              }
             }
           });
           this.app.adaptiveEngine.saveMetrics();
@@ -480,7 +482,8 @@
     getDiagnosticHistory() {
       try {
         const raw = localStorage.getItem(this.storageKey);
-        return raw ? JSON.parse(raw) : [];
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
       } catch {
         return [];
       }
