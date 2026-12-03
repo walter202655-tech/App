@@ -17,6 +17,10 @@
 (function (global) {
   "use strict";
 
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[char]);
+  }
+
   const PLACEMENT_QUESTIONS = [
     // ── STAGE 1: FOUNDATIONS (A1 - A2) ────────────────────────────────────────
     {
@@ -213,6 +217,63 @@
       this.isComplete = false;
       this.activeTestQuestions = [];
       this.storageKey = "aura100_placement_history_v4";
+      this.latestReport = null;
+    }
+
+    render() {
+      const container = document.getElementById("placement-test-stage");
+      if (!container) return;
+
+      if (this.isComplete && this.latestReport) {
+        this.renderReport(this.latestReport);
+        return;
+      }
+      if (this.activeTestQuestions.length > 0 && this.answers.length > 0) {
+        this.renderQuestion();
+        return;
+      }
+
+      const history = this.getDiagnosticHistory();
+      const latest = history[0];
+      const dateLabel = latest?.date
+        ? new Date(latest.date).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" })
+        : "";
+      const historyMarkup = history.length
+        ? history.slice(0, 3).map((item, index) => {
+            const date = item.date ? new Date(item.date).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" }) : "Fecha no disponible";
+            return `<div class="placement-history-item"><span><strong>${escapeHTML(String(item.overallCefr || "N/D"))}</strong><small>${escapeHTML(date)}</small></span><span>${Number(item.totalCorrect) || 0}/${Number(item.totalQuestionsAnswered) || 0} aciertos</span></div>`;
+          }).join("")
+        : '<p class="placement-history-empty">Todavía no tienes resultados. Tu primer diagnóstico aparecerá aquí.</p>';
+
+      container.innerHTML = `
+        <div class="placement-intro-layout">
+          <article class="placement-intro-card">
+            <span class="placement-eyebrow">AURA100 · INITIAL ASSESSMENT</span>
+            <h2>Descubre tu nivel de inglés</h2>
+            <p class="placement-intro-lead">Responde una serie de preguntas adaptativas para obtener una estimación de tu nivel entre A1 y C2 y orientar tu ruta de aprendizaje.</p>
+            <div class="placement-facts-grid">
+              <div><strong>Hasta 13</strong><span>preguntas</span></div>
+              <div><strong>4</strong><span>habilidades evaluadas directamente</span></div>
+              <div><strong>A1-C2</strong><span>escala de referencia</span></div>
+            </div>
+            <div class="placement-scope-note"><strong>Qué evalúa:</strong> gramática, vocabulario, lectura y comprensión auditiva. Writing y Speaking aparecerán como estimaciones provisionales; no se califican directamente en esta prueba.</div>
+            <ul class="placement-instructions">
+              <li>Elige la respuesta que consideres correcta, sin consultar traductores.</li>
+              <li>La dificultad aumenta si demuestras dominio de la fase anterior.</li>
+              <li>En Listening puedes reproducir el audio generado por tu navegador.</li>
+              <li>Puedes repetir el diagnóstico más adelante para comparar tu progreso.</li>
+            </ul>
+            <button type="button" class="btn btn-primary btn-large placement-start-btn" onclick="app.placementManager.startNewTest()">Comenzar diagnóstico <span aria-hidden="true">→</span></button>
+            <p class="placement-time-note">Duración aproximada: 5-10 minutos. No es un examen ni una certificación oficial.</p>
+          </article>
+          <aside class="placement-history-card">
+            <div class="placement-history-heading"><div><span class="placement-eyebrow">YOUR PROGRESS</span><h3>Historial de resultados</h3></div><span class="placement-history-count">${history.length}</span></div>
+            ${latest ? `<div class="placement-latest-result"><span>Último nivel estimado</span><strong>${escapeHTML(String(latest.overallCefr || "N/D"))}</strong><small>${escapeHTML(dateLabel)}</small></div>` : ""}
+            <div class="placement-history-list">${historyMarkup}</div>
+            <p class="placement-history-footnote">Se conservan hasta 10 diagnósticos en este dispositivo.</p>
+          </aside>
+        </div>
+      `;
     }
 
     startNewTest() {
@@ -220,6 +281,7 @@
       this.currentStage = 1;
       this.answers = [];
       this.isComplete = false;
+      this.latestReport = null;
       
       // Filter initial Stage 1 questions
       this.activeTestQuestions = PLACEMENT_QUESTIONS.filter(q => q.stage === 1);
@@ -306,6 +368,7 @@
     finishTest() {
       this.isComplete = true;
       const report = this._computeDiagnosticReport();
+      this.latestReport = report;
       this._saveDiagnosticReport(report);
 
       // Sincronizar nivel objetivo y métricas iniciales con la app
@@ -321,7 +384,9 @@
           Object.entries(report.skillsBreakdown).forEach(([sk, dat]) => {
             if (this.app.adaptiveEngine.metrics.skills[sk]) {
               this.app.adaptiveEngine.metrics.skills[sk].estimatedCefr = dat.cefr;
-              this.app.adaptiveEngine.metrics.skills[sk].accuracy = dat.accuracy;
+              if (Number.isFinite(dat.accuracy)) {
+                this.app.adaptiveEngine.metrics.skills[sk].accuracy = dat.accuracy;
+              }
             }
           });
           this.app.adaptiveEngine.saveMetrics();
@@ -378,14 +443,15 @@
       const baseIdx = Math.round(totalWeightedScore / Math.max(1, totalSkillsCount));
       const overallCefr = cefrOrder[Math.min(cefrOrder.length - 1, Math.max(0, baseIdx))];
 
-      skillsBreakdown.writing = { cefr: overallCefr, accuracy: 70, note: "Estimación inicial correlacionada con uso del lenguaje. Se calibra con tus entregas en Writing Studio." };
-      skillsBreakdown.speaking = { cefr: overallCefr, accuracy: 70, note: "Estimación inicial basada en transcripción. Se calibra en el AI Conversation Partner." };
+      skillsBreakdown.writing = { cefr: overallCefr, accuracy: null, estimated: true, note: "Estimación provisional. Se necesita una muestra escrita para evaluar esta habilidad." };
+      skillsBreakdown.speaking = { cefr: overallCefr, accuracy: null, estimated: true, note: "Estimación provisional. Se necesita una muestra oral para evaluar esta habilidad." };
 
       // Identify strengths and weaknesses
       const strengths = [];
       const weaknesses = [];
 
       Object.entries(skillsBreakdown).forEach(([name, dat]) => {
+        if (dat.estimated) return;
         if (dat.accuracy >= 75) strengths.push(`${name.toUpperCase()} (${dat.cefr} - ${dat.accuracy}%)`);
         else if (dat.accuracy < 60) weaknesses.push(`${name.toUpperCase()} (${dat.cefr} - ${dat.accuracy}%)`);
       });
@@ -416,7 +482,8 @@
     getDiagnosticHistory() {
       try {
         const raw = localStorage.getItem(this.storageKey);
-        return raw ? JSON.parse(raw) : [];
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
       } catch {
         return [];
       }
@@ -469,9 +536,9 @@
         <div class="placement-report-card">
           <div class="placement-report-header">
             <div>
-              <span class="ai-generated-badge">Diagnóstico Adaptativo Oficial Aura100</span>
+              <span class="ai-generated-badge">Diagnóstico formativo Aura100</span>
               <h2>Resultado de tu Evaluación Inicial</h2>
-              <p class="eval-disclaimer-tag">⚠️ <strong>Aviso legal & pedagógico:</strong> Esta es una estimación interna de Aura100 con fines estrictamente educativos para calibrar tu ruta de aprendizaje. No constituye ni sustituye un certificado oficial acreditado (como Cambridge, IELTS o TOEFL).</p>
+              <p class="eval-disclaimer-tag">⚠️ <strong>Aviso legal & pedagógico:</strong> Esta es una estimación interna con fines educativos. La prueba evalúa directamente gramática, vocabulario, lectura y comprensión auditiva; Writing y Speaking son estimaciones provisionales. No constituye ni sustituye una certificación oficial.</p>
             </div>
             <div class="placement-overall-cefr-badge">
               <span class="lbl">Nivel Global Estimado</span>
@@ -487,10 +554,10 @@
                   <span class="skill-cefr-pill">${data.cefr}</span>
                 </div>
                 <div class="skill-meter">
-                  <div class="skill-meter-fill" style="width:${data.accuracy}%"></div>
+                  <div class="skill-meter-fill" style="width:${data.accuracy || 0}%"></div>
                 </div>
                 <div class="skill-stat-line">
-                  <span>${data.accuracy}% de precisión</span>
+                  ${data.estimated ? '<span>Sin evaluación directa</span>' : `<span>${data.accuracy}% de precisión</span>`}
                   ${data.total ? `<span>${data.correct}/${data.total} aciertos</span>` : ""}
                 </div>
                 ${data.note ? `<small style="color:var(--text-muted);margin-top:0.35rem;display:block">${data.note}</small>` : ""}
