@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Reading Studio
+- Añade cuatro lecturas originales A2-C1 sobre comunidad, tecnología, medioambiente y sociedad.
+- Incorpora preguntas de comprensión con explicaciones, vocabulario contextual y cronómetro de lectura.
+- Guarda puntuaciones, tiempo empleado e historial local de hasta 40 intentos.
+- Incluye filtros por nivel CEFR y diseño adaptable a móviles.
+
+
 ### Tienda AuraQuest
 - La colección de avatares premium ofrece ocho opciones distintas, sin duplicados.
 - Writing Pro adapta la evaluación al nivel CEFR seleccionado, conserva las últimas diez evaluaciones y evita repetir inmediatamente el mismo envío.
