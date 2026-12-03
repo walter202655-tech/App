@@ -17,6 +17,10 @@
 (function (global) {
   "use strict";
 
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[char]);
+  }
+
   const PLACEMENT_QUESTIONS = [
     // ── STAGE 1: FOUNDATIONS (A1 - A2) ────────────────────────────────────────
     {
