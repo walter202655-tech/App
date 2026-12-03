@@ -3,7 +3,6 @@ import express from "express";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import path from "node:path";
-import { timingSafeEqual } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
   chatRequestSchema,
@@ -30,12 +29,6 @@ const PORT = Number(process.env.PORT || 3000);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicRoot = path.resolve(__dirname, process.env.PUBLIC_DIR || ".");
 const isProduction = process.env.NODE_ENV === "production";
-const accessUser = process.env.APP_ACCESS_USER || "";
-const accessPassword = process.env.APP_ACCESS_PASSWORD || "";
-
-if (isProduction && (!accessUser || !accessPassword || accessPassword.length < 16)) {
-  throw new Error("Production requires APP_ACCESS_USER and an APP_ACCESS_PASSWORD of at least 16 characters.");
-}
 
 app.set("trust proxy", process.env.TRUST_PROXY === "true" ? 1 : false);
 
@@ -55,40 +48,8 @@ const generalLimiter = rateLimit({
   message: { error: "Has realizado demasiadas solicitudes. Espera un momento y vuelve a intentarlo." }
 });
 
-// Shared-password protection for private beta deployments.
-function safeEqual(a, b) {
-  const left = Buffer.from(String(a));
-  const right = Buffer.from(String(b));
-  return left.length === right.length && timingSafeEqual(left, right);
-}
-
-if (isProduction) {
-  app.use((req, res, next) => {
-    if (req.path === "/api/health") return next();
-    const header = req.headers.authorization || "";
-    const match = header.match(/^Basic\s+(.+)$/i);
-    if (!match) {
-      res.setHeader("WWW-Authenticate", 'Basic realm="Aura100", charset="UTF-8"');
-      return res.status(401).send("Acceso privado. Inicia sesión para continuar.");
-    }
-
-    let credentials = "";
-    try {
-      credentials = Buffer.from(match[1], "base64").toString("utf8");
-    } catch {
-      return res.sendStatus(401);
-    }
-
-    const separator = credentials.indexOf(":");
-    const user = separator >= 0 ? credentials.slice(0, separator) : "";
-    const password = separator >= 0 ? credentials.slice(separator + 1) : "";
-    if (!safeEqual(user, accessUser) || !safeEqual(password, accessPassword)) {
-      res.setHeader("WWW-Authenticate", 'Basic realm="Aura100", charset="UTF-8"');
-      return res.status(401).send("Credenciales incorrectas.");
-    }
-    next();
-  });
-}
+// Public access: no user account or shared password is required.
+// AI endpoints remain server-side, moderated and rate-limited by IP.
 
 app.get("/api/health", (_req, res) => {
   res.json({
@@ -99,9 +60,7 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
-// AI routes are available in production only behind the shared-password
-// protection above. This is suitable for a private beta, not public multi-user
-// access; add individual accounts, quotas and billing before a public launch.
+// Public AI routes use server-side moderation and the IP-based limiter above.
 app.use("/api/ai", generalLimiter);
 
 function parseBody(schema, req, res) {
