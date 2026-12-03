@@ -41,10 +41,17 @@
     this.renderPremiumWritingHistory();
   };
 
+  const originalSelectPremiumWritingWorkshop = app.selectPremiumWritingWorkshop.bind(app);
+  app.selectPremiumWritingWorkshop = function (index) {
+    originalSelectPremiumWritingWorkshop(index);
+    this.renderPremiumWritingHistory();
+  };
+
   app.renderPremiumWritingHistory = function () {
     const feedback = document.getElementById("premium-writing-feedback");
     if (!feedback) return;
     const history = Array.isArray(this.state.premiumWritingHistory) ? this.state.premiumWritingHistory : [];
+    feedback.querySelector(".premium-writing-history")?.remove();
     if (!history.length) return;
     const rows = history.slice(0, 5).map(item =>
       '<li><span>' + escapeHTML(String(item.title || "Taller")) + '</span><strong>' +
@@ -117,5 +124,5 @@
       const currentButton = document.getElementById("premium-writing-submit");
       if (currentButton) currentButton.disabled = false;
     }
-  };;
+  };
 })();
