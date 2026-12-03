@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Tienda AuraQuest
+- La colección de avatares premium ofrece ocho opciones distintas, sin duplicados.
+- Writing Pro adapta la evaluación al nivel CEFR seleccionado, conserva las últimas diez evaluaciones y evita repetir inmediatamente el mismo envío.
+- El historial de Writing Pro se muestra al abrir un taller y después de cada evaluación.
+
 ### Premium Store
 - Separa las seis mejoras premium en apartados independientes con estado de desbloqueo y acceso directo.
 - Grammar Pro incorpora un laboratorio C2 de seis preguntas con explicaciones y registro de mejor resultado.
