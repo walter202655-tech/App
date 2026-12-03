@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Ajustes de visualización
+- Compacta la cabecera en móviles y evita que los indicadores desplacen el logotipo o desborden la pantalla.
+- Refuerza el comportamiento adaptable de encabezados, paneles, imágenes, contenido multimedia y ventanas modales.
+
 ### Reading Studio
 - Añade cuatro lecturas originales A2-C1 sobre comunidad, tecnología, medioambiente y sociedad.
 - Incorpora preguntas de comprensión con explicaciones, vocabulario contextual y cronómetro de lectura.
